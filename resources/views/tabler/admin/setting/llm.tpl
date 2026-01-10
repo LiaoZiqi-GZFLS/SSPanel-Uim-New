@@ -54,6 +54,9 @@
                                 <li class="nav-item">
                                     <a href="#aws-bedrock" class="nav-link" data-bs-toggle="tab">AWS Bedrock</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="#doubao" class="nav-link" data-bs-toggle="tab">Doubao</a>
+                                </li>
                             </ul>
                         </div>
                         <div class="card-body">
@@ -94,9 +97,13 @@
                                                         Anthropic
                                                     </option>
                                                     <option value="aws-bedrock"
-                                                            {if $settings['llm_backend'] === "aws-bedrock"}selected{/if}>
-                                                        AWS Bedrock
-                                                    </option>
+                                                        {if $settings['llm_backend'] === "aws-bedrock"}selected{/if}>
+                                                    AWS Bedrock
+                                                </option>
+                                                <option value="doubao"
+                                                        {if $settings['llm_backend'] === "doubao"}selected{/if}>
+                                                    Doubao
+                                                </option>
                                                 </select>
                                             </div>
                                         </div>
@@ -259,6 +266,45 @@
                                             <div class="col">
                                                 <input id="aws_bedrock_model_id" type="text" class="form-control"
                                                        value="{$settings['aws_bedrock_model_id']}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="doubao">
+                                    <div class="card-body">
+                                        <div class="form-group mb-3 row">
+                                            <label class="form-label col-3 col-form-label">API Key</label>
+                                            <div class="col">
+                                                <input id="doubao_api_key" type="text" class="form-control"
+                                                       value="{$settings['doubao_api_key']}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3 row">
+                                            <label class="form-label col-3 col-form-label">Model ID</label>
+                                            <div class="col">
+                                                <input id="doubao_model_id" type="text" class="form-control"
+                                                       value="{$settings['doubao_model_id']}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3 row">
+                                            <label class="form-label col-3 col-form-label">System Prompt (通用)</label>
+                                            <div class="col">
+                                                <textarea id="doubao_system_prompt" class="form-control" rows="6">{$settings['doubao_system_prompt']|default:''}</textarea>
+                                                <small class="form-hint">定义豆包AI的通用系统提示词，指导AI的回答风格和内容</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3 row">
+                                            <label class="form-label col-3 col-form-label">System Prompt (文档生成)</label>
+                                            <div class="col">
+                                                <textarea id="doubao_docs_system_prompt" class="form-control" rows="6">{$settings['doubao_docs_system_prompt']|default:''}</textarea>
+                                                <small class="form-hint">定义豆包AI的文档生成专用提示词，适合技术文档写作</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3 row">
+                                            <label class="form-label col-3 col-form-label">System Prompt (工单回复)</label>
+                                            <div class="col">
+                                                <textarea id="doubao_ticket_system_prompt" class="form-control" rows="6">{$settings['doubao_ticket_system_prompt']|default:''}</textarea>
+                                                <small class="form-hint">定义豆包AI的工单回复专用提示词，适合客服场景</small>
                                             </div>
                                         </div>
                                     </div>

@@ -32,11 +32,22 @@ final class NodeController extends BaseController
             return ResponseHelper::error($response, 'Node is not enabled.');
         }
 
+        $customConfig = json_decode($node->custom_config, true, JSON_UNESCAPED_SLASHES);
+        
+        // Ensure all expected fields are strings as expected by XrayR
+        $stringFields = ['offset_port_user', 'offset_port_node', 'allow_insecure', 'mux', 'udp', 'alter_id', 'enable_vless', 'enable_xtls', 'grpc'];
+        
+        foreach ($stringFields as $field) {
+            if (isset($customConfig[$field])) {
+                $customConfig[$field] = (string)$customConfig[$field];
+            }
+        }
+        
         $data = [
             'node_speedlimit' => $node->node_speedlimit,
             'sort' => $node->sort,
             'server' => $node->server,
-            'custom_config' => json_decode($node->custom_config, true, JSON_UNESCAPED_SLASHES),
+            'custom_config' => $customConfig,
             'type' => $_ENV['appName'],
             'version' => $this->convertVersionFormat(VERSION),
         ];

@@ -26,8 +26,10 @@
     </style>
 </head>
 
-{if $user->is_dark_mode}
+{if $user->is_dark_mode == 1}
 <body data-bs-theme="dark">
+{elseif $user->is_dark_mode == 2}
+<body data-bs-theme="auto">
 {else}
 <body>
 {/if}
@@ -53,13 +55,13 @@
                         </div>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                        {if $user->is_dark_mode}
+                        {if $user->is_dark_mode == 0}
                             <a class="dropdown-item" hx-post="/user/switch_theme_mode" hx-swap="none">
-                                浅色模式
+                                深色模式
                             </a>
                         {else}
                             <a class="dropdown-item" hx-post="/user/switch_theme_mode" hx-swap="none">
-                                深色模式
+                                浅色模式
                             </a>
                         {/if}
                         <a href="/user/logout" class="dropdown-item">登出</a>
@@ -128,6 +130,9 @@
                                                 </a>
                                                 <a href="/admin/setting/feature" class="dropdown-item">
                                                     其他设置
+                                                </a>
+                                                <a href="/admin/setting/llm" class="dropdown-item">
+                                                    LLM
                                                 </a>
                                             </div>
                                         </div>

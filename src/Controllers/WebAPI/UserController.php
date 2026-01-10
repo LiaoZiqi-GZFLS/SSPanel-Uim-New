@@ -204,10 +204,17 @@ final class UserController extends BaseController
             $sum += $u + $d;
         }
 
-        $node->update([
+        // Update node bandwidth regardless of data count
+        $updateData = [
             'node_bandwidth' => $node->node_bandwidth + $sum,
-            'online_user' => count($data) - 1,
-        ]);
+        ];
+        
+        // Only update online_user if data is not empty
+        if (!empty($data)) {
+            $updateData['online_user'] = count($data);
+        }
+        
+        $node->update($updateData);
 
         return ResponseHelper::success($response, 'ok');
     }

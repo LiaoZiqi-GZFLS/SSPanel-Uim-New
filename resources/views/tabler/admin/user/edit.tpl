@@ -222,15 +222,7 @@
                                     </label>
                                 </span>
                             </div>
-                            <div class="form-group mb-3 row">
-                                <span class="col">两步认证</span>
-                                <span class="col-auto">
-                                    <label class="form-check form-check-single form-switch">
-                                        <input id="ga_enable" class="form-check-input" type="checkbox"
-                                               {if $edit_user->ga_enable}checked="" {/if}>
-                                    </label>
-                                </span>
-                            </div>
+
                             <div class="form-group mb-3 row">
                                 <span class="col">账户异常状态（Shadow Banned）</span>
                                 <span class="col-auto form-check-single form-switch">
@@ -250,15 +242,14 @@
                             <div class="form-group mb-3 col-12">
                                 <span class="form-label col-12 col-form-label">手动封禁理由</span>
                                 <span class="col-auto">
-                                    <textarea id="banned_reason" class="form-control"
-                                              value="{$edit_user->banned_reason}"></textarea>
+                                    <textarea id="banned_reason" class="form-control">{$edit_user->banned_reason}</textarea>
                                 </span>
                             </div>
                             <div class="form-group mb-3 col-12">
                                 <label class="form-label col-12 col-form-label">账户备注</label>
                                 <div class="col">
-                                    <textarea id="remark" class="form-control" value="{$edit_user->remark}"
-                                              placeholder="仅管理员可见"></textarea>
+                                    <textarea id="remark" class="form-control"
+                                              placeholder="仅管理员可见">{$edit_user->remark}</textarea>
                                 </div>
                             </div>
                         </div>
@@ -277,22 +268,28 @@
             dataType: "json",
             data: {
                 {foreach $update_field as $key}
-                {$key}: $('#{$key}').val(),
+                {$key}: $("#{$key}").val(),
                 {/foreach}
                 is_admin: $("#is_admin").is(":checked"),
-                ga_enable: $("#ga_enable").is(":checked"),
                 is_shadow_banned: $("#is_shadow_banned").is(":checked"),
                 is_banned: $("#is_banned").is(":checked"),
             },
             success: function (data) {
                 if (data.ret === 1) {
-                    $('#success-message').text(data.msg);
-                    $('#success-dialog').modal('show');
-                    window.setTimeout("location.href=top.document.referrer", {$config['jump_delay']});
+                    document.getElementById("success-message").innerHTML = data.msg;
+                    successDialog.show();
+                    // Wait for modal to show before redirecting
+                    setTimeout(function() {
+                        location.href = top.document.referrer;
+                    }, 1500); // 1.5 seconds delay to let user see the success message
                 } else {
-                    $('#fail-message').text(data.msg);
-                    $('#fail-dialog').modal('show');
+                    document.getElementById("fail-message").innerHTML = data.msg;
+                    failDialog.show();
                 }
+            },
+            error: function(xhr, status, error) {
+                document.getElementById("fail-message").innerHTML = "请求失败: " + error;
+                failDialog.show();
             }
         })
     });

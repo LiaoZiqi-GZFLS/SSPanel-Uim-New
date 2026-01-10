@@ -63,10 +63,17 @@ final class SubController extends BaseController
             default => 'text/plain',
         };
 
-        $sub_details = ' upload=' . $user->u
+        // Ensure all traffic values are in bytes and expire is a valid Unix timestamp
+        $expire_timestamp = strtotime($user->class_expire);
+        // If strtotime returns false (invalid date), use a default value (1 year from now)
+        if ($expire_timestamp === false) {
+            $expire_timestamp = time() + 31536000;
+        }
+        
+        $sub_details = 'upload=' . $user->u
         . '; download=' . $user->d
         . '; total=' . $user->transfer_enable
-        . '; expire=' . strtotime($user->class_expire);
+        . '; expire=' . $expire_timestamp;
         // Clash specific
         $sub_content_disposition = 'attachment; filename=' . $_ENV['appName'];
         $sub_profile_update_interval = 6;

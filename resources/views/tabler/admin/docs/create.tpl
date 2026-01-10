@@ -80,13 +80,19 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <div id="docs-llm-loading" class="d-flex align-items-center d-none mb-3">
+                        <div class="spinner-border text-primary me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span>正在生成文档...</span>
+                    </div>
                     <div class="mb-3">
                         <input id="question" class="form-control" rows="12" placeholder="请输入文档生成提示">
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn me-auto" data-bs-dismiss="modal">取消</button>
-                    <button id="generate" type="button" class="btn btn-primary" data-bs-dismiss="modal">生成</button>
+                    <button id="generate" type="button" class="btn btn-primary">生成</button>
                 </div>
             </div>
         </div>
@@ -97,6 +103,11 @@
 
 <script>
     $("#generate").click(function () {
+        // 显示加载指示器
+        $('#docs-llm-loading').removeClass('d-none');
+        // 禁用生成按钮
+        $(this).prop('disabled', true);
+        
         $.ajax({
             url: "/admin/docs/generate",
             type: 'POST',
@@ -113,6 +124,16 @@
                     $('#fail-message').text(data.msg);
                     $('#fail-dialog').modal('show');
                 }
+            },
+            error: function () {
+                $('#fail-message').text('生成文档失败，请重试');
+                $('#fail-dialog').modal('show');
+            },
+            complete: function () {
+                // 隐藏加载指示器
+                $('#docs-llm-loading').addClass('d-none');
+                // 启用生成按钮
+                $('#generate').prop('disabled', false);
             }
         })
     });

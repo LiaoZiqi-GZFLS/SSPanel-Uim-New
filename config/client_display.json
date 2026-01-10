@@ -7,16 +7,13 @@
       "importUrl": "clash://install-config?url={sub}/clash",
       "platforms": {
         "Windows": {
-          "ext": "exe",
-          "file": "Clash.Verge"
+          "storeUrl": "https://github.com/clash-verge-rev/clash-verge-rev/releases/latest"
         },
         "macOS": {
-          "ext": "dmg",
-          "file": "Clash.Verge"
+          "storeUrl": "https://github.com/clash-verge-rev/clash-verge-rev/releases/latest"
         },
         "Linux": {
-          "ext": "deb",
-          "file": "Clash.Verge"
+          "storeUrl": "https://github.com/clash-verge-rev/clash-verge-rev/releases/latest"
         }
       }
     },
@@ -27,16 +24,13 @@
       "importUrl": "clash-nyanpasu://subscribe-remote-profile?url={sub}/clash&name={name}",
       "platforms": {
         "Windows": {
-          "ext": "exe",
-          "file": "Clash.Nyanpasu"
+          "storeUrl": "https://github.com/keiko233/clash-nyanpasu/releases/latest"
         },
         "macOS": {
-          "ext": "dmg",
-          "file": "Clash.Nyanpasu_aarch64"
+          "storeUrl": "https://github.com/keiko233/clash-nyanpasu/releases/latest"
         },
         "Linux": {
-          "ext": "AppImage",
-          "file": "Clash.Nyanpasu"
+          "storeUrl": "https://github.com/keiko233/clash-nyanpasu/releases/latest"
         }
       }
     },
@@ -47,21 +41,17 @@
       "importUrl": "clash://install-config?url={sub}/clash",
       "platforms": {
         "Windows": {
-          "ext": "exe",
-          "file": "FlClash"
+          "storeUrl": "https://github.com/flclash/flclash/releases/latest"
         },
         "macOS": {
-          "ext": "dmg",
-          "file": "FlClash"
+          "storeUrl": "https://github.com/flclash/flclash/releases/latest"
         },
         "Android": {
-          "ext": "apk",
-          "file": "FlClash",
+          "storeUrl": "https://github.com/flclash/flclash/releases/latest",
           "importUrl": "clash://install-config?url={sub}/clash&name={name}"
         },
         "Linux": {
-          "ext": "deb",
-          "file": "FlClash"
+          "storeUrl": "https://github.com/flclash/flclash/releases/latest"
         }
       }
     },
@@ -72,20 +62,16 @@
       "importUrl": "hiddify://import/{sub}/clash#{name}",
       "platforms": {
         "Windows": {
-          "ext": "exe",
-          "file": "Hiddify"
+          "storeUrl": "https://github.com/hiddify/hiddify-next/releases/latest"
         },
         "macOS": {
-          "ext": "dmg",
-          "file": "Hiddify"
+          "storeUrl": "https://github.com/hiddify/hiddify-next/releases/latest"
         },
         "Android": {
-          "ext": "apk",
-          "file": "Hiddify"
+          "storeUrl": "https://github.com/hiddify/hiddify-next/releases/latest"
         },
         "Linux": {
-          "ext": "AppImage",
-          "file": "Hiddify"
+          "storeUrl": "https://github.com/hiddify/hiddify-next/releases/latest"
         }
       }
     },
@@ -96,8 +82,7 @@
       "importUrl": "sing-box://import-remote-profile?url={sub}/singbox#{name}",
       "platforms": {
         "macOS": {
-          "ext": "dmg",
-          "file": "SFM"
+          "storeUrl": "https://github.com/MatsuriDayo/sing-box-macos-client/releases/latest"
         }
       }
     },
@@ -108,8 +93,7 @@
       "importUrl": "sing-box://import-remote-profile?url={sub}/singbox#{name}",
       "platforms": {
         "Android": {
-          "ext": "apk",
-          "file": "SFA"
+          "storeUrl": "https://github.com/SagerNet/sing-box-android/releases/latest"
         }
       }
     },
@@ -131,8 +115,7 @@
       "importUrl": "clash://install-config?url={sub}/clash&name={name}",
       "platforms": {
         "Android": {
-          "ext": "apk",
-          "file": "CMFA"
+          "storeUrl": "https://github.com/Clash-Mini/CMFA/releases/latest"
         }
       }
     },
@@ -143,18 +126,16 @@
       "importUrl": "clash://install-config?url={sub}/clash&name={name}",
       "platforms": {
         "Windows": {
-          "ext": "exe",
-          "file": "clashmi"
+          "storeUrl": "https://github.com/Clash-Mi/ClashMi/releases/latest"
         },
         "Android": {
-          "ext": "apk",
-          "file": "clashmi_arm64"
+          "storeUrl": "https://github.com/Clash-Mi/ClashMi/releases/latest"
         },
         "iOS": {
           "storeUrl": "https://apps.apple.com/us/app/clash-mi/id6744321968"
         },
         "macOS": {
-          "storeUrl": "https://apps.apple.com/us/app/clash-mi/id6744321968"
+          "storeUrl": "https://github.com/Clash-Mi/ClashMi/releases/latest"
         }
       }
     }

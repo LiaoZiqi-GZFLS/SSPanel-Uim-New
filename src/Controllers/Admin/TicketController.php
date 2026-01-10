@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\Config;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\LLM;
@@ -97,69 +98,79 @@ final class TicketController extends BaseController
 
     public function llmReply(ServerRequest $request, Response $response, array $args): ResponseInterface
     {
-        $id = $args['id'];
-        $ticket = (new Ticket())->where('id', $id)->first();
-
-        if ($ticket === null) {
-            return ResponseHelper::error($response, '工单不存在');
-        }
-
-        $content_old = json_decode($ticket->content, true);
-
-        if (count($content_old) === 1) {
-            $context = [
-                [
-                    'role' => 'user',
-                    'content' => $ticket->title,
-                ],
-                [
-                    'role' => 'user',
-                    'content' => $content_old[0]['comment'],
-                ],
-            ];
-        } else {
-            $context = [
-                [
-                    'role' => 'user',
-                    'content' => $ticket->title,
-                ],
-            ];
-
-            foreach ($content_old as $comment) {
-                $context[] = [
-                    'role' => $comment['commenter_type'] ?? $comment['commenter_name'] === 'Admin' ? 'admin' : 'user',
-                    'content' => $comment['comment'],
-                ];
-            }
-        }
-
-        $llm_response = LLM::genTextResponseWithContext($context);
-
-        $content_new = [
-            [
-                'comment_id' => $content_old[count($content_old) - 1]['comment_id'] + 1,
-                'commenter_type' => 'llm',
-                'commenter_name' => 'AI Assistant',
-                'comment' => $llm_response,
-                'datetime' => time(),
-            ],
-        ];
-
-        $ticket->content = json_encode(array_merge($content_old, $content_new));
-        $ticket->status = 'open_wait_user';
-        $ticket->save();
-
         try {
-            Notification::notifyUser(
-                (new User())->find($ticket->userid),
-                $_ENV['appName'] . '-工单被回复',
-                '你好，AI助理回复了<a href="' . $_ENV['baseUrl'] . '/user/ticket/' . $ticket->id . '/view">工单</a>，请你查看。'
-            );
-        } catch (TelegramSDKException|GuzzleException|ClientExceptionInterface $e) {
-            return $response->withHeader('HX-Refresh', 'true');
-        }
+            $id = $args['id'];
+            $ticket = (new Ticket())->where('id', $id)->first();
 
-        return $response->withHeader('HX-Refresh', 'true');
+            if ($ticket === null) {
+                return ResponseHelper::error($response, '工单不存在');
+            }
+
+            $content_old = json_decode($ticket->content, true);
+
+            if (count($content_old) === 1) {
+                $context = [
+                    [
+                        'role' => 'user',
+                        'content' => $ticket->title,
+                    ],
+                    [
+                        'role' => 'user',
+                        'content' => $content_old[0]['comment'],
+                    ],
+                ];
+            } else {
+                $context = [
+                    [
+                        'role' => 'user',
+                        'content' => $ticket->title,
+                    ],
+                ];
+
+                foreach ($content_old as $comment) {
+                    // 确保生成的角色只能是豆包API支持的user或assistant
+                    $role = ($comment['commenter_type'] === 'admin' || $comment['commenter_name'] === 'Admin' || $comment['commenter_type'] === 'llm') ? 'assistant' : 'user';
+                    $context[] = [
+                        'role' => $role,
+                        'content' => $comment['comment'],
+                    ];
+                }
+            }
+
+            $systemPrompt = Config::obtain('doubao_ticket_system_prompt');
+            $llm_response = LLM::genTextResponseWithContext($context, $systemPrompt);
+
+            $content_new = [
+                [
+                    'comment_id' => $content_old[count($content_old) - 1]['comment_id'] + 1,
+                    'commenter_type' => 'llm',
+                    'commenter_name' => 'AI Assistant',
+                    'comment' => $llm_response,
+                    'datetime' => time(),
+                ],
+            ];
+
+            $ticket->content = json_encode(array_merge($content_old, $content_new));
+            $ticket->status = 'open_wait_user';
+            $ticket->save();
+
+            try {
+                Notification::notifyUser(
+                    (new User())->find($ticket->userid),
+                    $_ENV['appName'] . '-工单被回复',
+                    '你好，AI助理回复了<a href="' . $_ENV['baseUrl'] . '/user/ticket/' . $ticket->id . '/view">工单</a>，请你查看。'
+                );
+            } catch (TelegramSDKException|GuzzleException|ClientExceptionInterface $e) {
+                return $response->withHeader('HX-Refresh', 'true');
+            }
+
+            return $response->withHeader('HX-Refresh', 'true');
+        } catch (Exception $e) {
+            // 记录详细的错误信息
+            error_log('LLM Reply Error: ' . $e->getMessage());
+            error_log('LLM Reply Error Stack: ' . $e->getTraceAsString());
+            return ResponseHelper::error($response, 'LLM回复失败: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -244,8 +255,6 @@ final class TicketController extends BaseController
             $ticket->op .= '
             <a class="btn btn-primary" href="/admin/ticket/' . $ticket->id . '/view">查看</a>';
             $ticket->status = $ticket->status();
-            $ticket->type = $ticket->type();
-            $ticket->datetime = Tools::toDateTime((int) $ticket->datetime);
         }
 
         return $response->withJson([
