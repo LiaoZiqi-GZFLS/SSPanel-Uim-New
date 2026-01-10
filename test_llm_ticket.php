@@ -4,6 +4,23 @@ require __DIR__ . '/vendor/autoload.php';
 
 use App\Services\LLM;
 use App\Models\Config;
+use Illuminate\Database\Capsule\Manager;
+
+// 初始化数据库连接
+$capsule = new Manager;
+$capsule->addConnection([
+    'driver'    => 'mysql',
+    'host'      => 'localhost',
+    'database'  => 'sspanel',
+    'username'  => 'sspanel',
+    'password'  => 'sspanel_password',
+    'charset'   => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+    'prefix'    => '',
+]);
+
+$capsule->setAsGlobal();
+$capsule->bootEloquent();
 
 // 设置日志文件
 ini_set('log_errors', 1);

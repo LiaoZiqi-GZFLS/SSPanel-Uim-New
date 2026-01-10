@@ -126,18 +126,19 @@ final class Doubao extends Base
             error_log('Doubao API Response: ' . $responseBody);
             
             // 处理API返回格式
+            $content = '';
             if (isset($result['choices'][0]['message']['content'])) {
                 // OpenAI兼容格式，这是推荐接口的返回格式
-                return $result['choices'][0]['message']['content'];
+                $content = $result['choices'][0]['message']['content'];
             } elseif (isset($result['output'][0]['content'][0]['text'])) {
                 // 根据API样例的返回格式提取内容
-                return $result['output'][0]['content'][0]['text'];
+                $content = $result['output'][0]['content'][0]['text'];
             } elseif (isset($result['output'][0]['summary'][0]['text'])) {
                 // 实际API返回的格式，内容在summary中
-                return $result['output'][0]['summary'][0]['text'];
+                $content = $result['output'][0]['summary'][0]['text'];
             } elseif (isset($result['result'])) {
                 // 百度文心一言格式
-                return $result['result'];
+                $content = $result['result'];
             } else {
                 // 输出完整错误信息
                 $errorMsg = 'Unknown error';
@@ -156,6 +157,54 @@ final class Doubao extends Base
                 
                 return 'Doubao API error: ' . $errorMsg . ' - Response: ' . json_encode($result);
             }
+            
+            // 过滤和验证响应内容
+            $content = trim($content);
+            
+            // 过滤掉可能包含的各种特殊标记
+            $content = preg_replace('/<\[[^\]]+\]>/', '', $content);
+            $content = preg_replace('/<\/[^>]+>/', '', $content);
+            $content = preg_replace('/<think_[^>]+>/', '', $content);
+            $content = preg_replace('/<\/think_[^>]+>/', '', $content);
+            $content = trim($content);
+            
+            // 过滤掉可能包含的reasoning_content和其他元数据行
+            $content = preg_replace('/reasoning_content\s*=>\s*.*\n|role\s*=>\s*.*\n|object\s*=>\s*.*\n|usage\s*=>\s*.*\n|prompt_tokens\s*=>\s*.*\n|completion_tokens\s*=>\s*.*\n|total_tokens\s*=>\s*.*\n|prompt_tokens_details\s*=>\s*.*\n|completion_tokens_details\s*=>\s*.*\n/i', '', $content);
+            $content = trim($content);
+            
+            // 过滤掉可能包含的JSON格式元数据块
+            $content = preg_replace('/\{\s*"reasoning_content"\s*:.+\}\n?/s', '', $content);
+            $content = preg_replace('/\{\s*"response_metadata"\s*:.+\}\n?/s', '', $content);
+            $content = trim($content);
+            
+            // 识别并处理空响应情况
+            $emptyResponsePatterns = [
+                '/^\s*$/',
+                '/^\s*\(空响应\)\s*$/',
+                '/^\s*（空响应）\s*$/',
+                '/^\s*empty\s*$/',
+                '/^\s*Empty\s*$/',
+                '/^\s*无内容\s*$/',
+                '/^\s*没有内容\s*$/'
+            ];
+            
+            foreach ($emptyResponsePatterns as $pattern) {
+                if (preg_match($pattern, $content)) {
+                    return 'API returned empty response';
+                }
+            }
+            
+            // 确保内容不为空
+            if (empty($content)) {
+                return 'API returned empty response after filtering';
+            }
+            
+            // 确保内容是有效的文本，不包含完整的JSON格式
+            if (strpos($content, '{') === 0 && preg_match('/^\{[\s\S]*\}\s*$/', $content)) {
+                return 'API returned invalid JSON format response';
+            }
+            
+            return $content;
         } catch (\Exception $e) {
             return 'Doubao API request failed: ' . $e->getMessage();
         }

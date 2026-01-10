@@ -183,11 +183,11 @@
                                     <i class="ti ti-link"></i> 您的专属订阅地址
                                 </h4>
                                 <div class="input-group mb-2">
-                                    <input type="text" class="form-control" value="{$UniversalSub}" readonly id="universal-sub-link">
-                                    <button class="btn btn-primary copy" data-clipboard-text="{$UniversalSub}">
-                                        <i class="ti ti-copy"></i> 复制
-                                    </button>
-                                </div>
+                                <input type="text" class="form-control" value="{$UniversalSub}" readonly id="universal-sub-link" title="专属订阅地址" aria-label="专属订阅地址">
+                                <button class="btn btn-primary copy" data-clipboard-text="{$UniversalSub}" title="复制订阅地址">
+                                    <i class="ti ti-copy"></i> 复制
+                                </button>
+                            </div>
                                 <p class="text-muted mb-0">
                                     <small>此订阅地址适用于所有客户端，请妥善保管</small>
                                 </p>

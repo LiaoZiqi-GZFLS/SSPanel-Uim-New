@@ -2,20 +2,21 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use App\Models\Config;
-use Slim\Factory\AppFactory;
+use Appodelsonfig;
+use SlimactoryppFactory;
+use Illuminate\Database\Capsule\Manager;
 
 // 创建Slim应用实例
 $app = AppFactory::create();
 
 // 初始化数据库连接
-$capsule = new Illuminate\Database\Capsule\Manager;
+$capsule = new Manager;
 $capsule->addConnection([
     'driver'    => 'mysql',
-    'host'      => getenv('DB_HOST') ?: 'localhost',
-    'database'  => getenv('DB_DATABASE') ?: 'sspanel',
-    'username'  => getenv('DB_USERNAME') ?: 'root',
-    'password'  => getenv('DB_PASSWORD') ?: '',
+    'host'      => 'localhost',
+    'database'  => 'sspanel',
+    'username'  => 'sspanel',
+    'password'  => 'sspanel_password',
     'charset'   => 'utf8mb4',
     'collation' => 'utf8mb4_unicode_ci',
     'prefix'    => '',

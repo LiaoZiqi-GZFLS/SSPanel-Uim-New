@@ -307,6 +307,13 @@
                                                 <small class="form-hint">定义豆包AI的工单回复专用提示词，适合客服场景</small>
                                             </div>
                                         </div>
+                                        <div class="form-group mb-3 row">
+                                            <label class="form-label col-3 col-form-label">System Prompt (公告生成)</label>
+                                            <div class="col">
+                                                <textarea id="doubao_ann_system_prompt" class="form-control" rows="6">{$settings['doubao_ann_system_prompt']|default:''}</textarea>
+                                                <small class="form-hint">定义豆包AI的公告生成专用提示词，适合站点公告写作</small>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
