@@ -43,9 +43,19 @@ final class NodeToken implements MiddlewareInterface
         }
 
         if (! $_ENV['webAPI'] ||
-            $key !== $_ENV['muKey'] ||
             'https://' . $request->getHeaderLine('Host') !== $_ENV['webAPIUrl']
         ) {
+            return AppFactory::determineResponseFactory()->createResponse(401)->withJson([
+                'ret' => 0,
+                'msg' => 'Invalid request.',
+            ]);
+        }
+        
+        // Check if key matches global muKey or any node's password
+        $isValid = $key === $_ENV['muKey'] || 
+                   (new Node())->where('password', $key)->exists();
+                   
+        if (! $isValid) {
             return AppFactory::determineResponseFactory()->createResponse(401)->withJson([
                 'ret' => 0,
                 'msg' => 'Invalid request.',

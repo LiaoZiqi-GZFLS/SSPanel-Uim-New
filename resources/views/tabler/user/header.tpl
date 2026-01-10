@@ -4,7 +4,6 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport"/>
     <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
     <meta name="referrer" content="never">
     <title>{$config['appName']}</title>
@@ -27,8 +26,10 @@
     </style>
 </head>
 
-{if $user->is_dark_mode}
+{if $user->is_dark_mode == 1}
 <body data-bs-theme="dark">
+{elseif $user->is_dark_mode == 2}
+<body data-bs-theme="auto">
 {else}
 <body>
 {/if}
@@ -54,13 +55,13 @@
                         </div>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                        {if $user->is_dark_mode}
+                        {if $user->is_dark_mode == 0}
                             <a class="dropdown-item" hx-post="/user/switch_theme_mode" hx-swap="none">
-                                浅色模式
+                                深色模式
                             </a>
                         {else}
                             <a class="dropdown-item" hx-post="/user/switch_theme_mode" hx-swap="none">
-                                深色模式
+                                浅色模式
                             </a>
                         {/if}
                         <a href="/user/logout" class="dropdown-item">登出</a>

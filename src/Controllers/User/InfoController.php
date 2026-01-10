@@ -303,6 +303,20 @@ final class InfoController extends BaseController
         return $response->withHeader('HX-Refresh', 'true');
     }
 
+    public function toggleThemeMode(ServerRequest $request, Response $response, array $args): ResponseInterface
+    {
+        $user = $this->user;
+
+        // 切换主题模式：0 <-> 1
+        $user->is_dark_mode = $user->is_dark_mode === 0 ? 1 : 0;
+
+        if (! $user->save()) {
+            return ResponseHelper::error($response, '切换失败');
+        }
+
+        return $response->withHeader('HX-Refresh', 'true');
+    }
+
     public function sendToGulag(ServerRequest $request, Response $response, array $args): ResponseInterface
     {
         $user = $this->user;

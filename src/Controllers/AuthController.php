@@ -116,6 +116,11 @@ final class AuthController extends BaseController
         $user->last_login_time = time();
         $user->save();
 
+        // 管理员登录后跳转到管理员主页
+        if ($user->is_admin) {
+            return $response->withHeader('HX-Redirect', '/admin');
+        }
+
         return $response->withHeader('HX-Redirect', $redir);
     }
 
@@ -411,6 +416,10 @@ final class AuthController extends BaseController
             $loginIp->collectLoginIP($_SERVER['REMOTE_ADDR'], 0, $user->id);
             $user->last_login_time = time();
             $user->save();
+            // 管理员登录后跳转到管理员主页
+            if ($user->is_admin) {
+                $redir = '/admin';
+            }
             return $response->withJson([
                 'ret' => 1,
                 'msg' => '登录成功',
@@ -443,8 +452,10 @@ final class AuthController extends BaseController
             $loginIp->collectLoginIP($_SERVER['REMOTE_ADDR'], 0, $user->id);
             $user->last_login_time = time();
             $user->save();
+            // 管理员登录后跳转到管理员主页
+            $redir = $user->is_admin ? '/admin' : $login_session['redir'];
             return $response
-                ->withHeader('HX-Redirect', $login_session['redir'])
+                ->withHeader('HX-Redirect', $redir)
                 ->withJson(['ret' => 1, 'msg' => '登录成功']);
         }
         return $response->withJson($result);
@@ -488,7 +499,9 @@ final class AuthController extends BaseController
             $loginIp->collectLoginIP($_SERVER['REMOTE_ADDR'], 0, $user->id);
             $user->last_login_time = time();
             $user->save();
-            return $response->withJson(['ret' => 1, 'msg' => '登录成功', 'redir' => $login_session['redir']]);
+            // 管理员登录后跳转到管理员主页
+            $redir = $user->is_admin ? '/admin' : $login_session['redir'];
+            return $response->withJson(['ret' => 1, 'msg' => '登录成功', 'redir' => $redir]);
         }
         return $response->withJson($result);
     }

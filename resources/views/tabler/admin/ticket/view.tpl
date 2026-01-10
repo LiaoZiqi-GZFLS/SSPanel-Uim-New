@@ -21,8 +21,16 @@
                             关闭
                         </button>
                         {/if}
+                        <div id="llm-loading" class="d-flex align-items-center d-none mb-3">
+                            <div class="spinner-border text-primary me-2" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <span>正在生成回复...</span>
+                        </div>
                         <button href="#" class="btn btn-primary" hx-post="/admin/ticket/{$ticket->id}/llm_reply"
-                                hx-swap="none">
+                                hx-swap="none"
+                                hx-on::click="document.getElementById('llm-loading').classList.remove('d-none')"
+                                hx-on::after-request="document.getElementById('llm-loading').classList.add('d-none')">
                             <i class="icon ti ti-robot"></i>
                             LLM 回复
                         </button>
@@ -111,8 +119,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">关闭工单</h5>
-                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-                            hx-post="/admin/ticket/{$ticket->id}/close" hx-swap="none"></button>
+                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -123,7 +130,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn me-auto" data-bs-dismiss="modal">取消</button>
-                    <button id="confirm_close" type="button" class="btn btn-primary" data-bs-dismiss="modal">确认
+                    <button id="confirm_close" type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                            hx-post="/admin/ticket/{$ticket->id}/close" hx-swap="none">确认
                     </button>
                 </div>
             </div>

@@ -32,7 +32,8 @@ final class User implements MiddlewareInterface
 
         $bannedUserEnabledPages = ['/user/banned', '/user/logout'];
 
-        if ($user->is_banned && ! in_array($path, $bannedUserEnabledPages)) {
+        // Allow banned admins to access admin panel
+        if ($user->is_banned && ! in_array($path, $bannedUserEnabledPages) && !($user->is_admin && (str_starts_with($path, '/admin/') || $path === '/admin'))) {
             return AppFactory::determineResponseFactory()->createResponse(302)->withHeader('Location', '/user/banned');
         }
 

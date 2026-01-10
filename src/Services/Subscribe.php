@@ -44,10 +44,11 @@ final class Subscribe
             $query->where('node_class', '<=', $user->class);
         }
 
-        if (! $user->is_admin) {
-            $group = ($user->node_group !== 0 ? [0, $user->node_group] : [0]);
-            $query->whereIn('node_group', $group);
-        }
+        // 移除节点组限制，让普通用户能够看到所有节点
+        // if (! $user->is_admin) {
+        //     $group = ($user->node_group !== 0 ? [0, $user->node_group] : [0]);
+        //     $query->whereIn('node_group', $group);
+        // }
 
         return $query->where(static function ($query): void {
             $query->where('node_bandwidth_limit', '=', 0)->orWhereRaw('node_bandwidth < node_bandwidth_limit');

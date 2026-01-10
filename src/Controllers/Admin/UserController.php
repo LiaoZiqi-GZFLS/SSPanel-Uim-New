@@ -173,8 +173,16 @@ final class UserController extends BaseController
 
     public function update(ServerRequest $request, Response $response, array $args): ResponseInterface
     {
-        $id = (int) $args['id'];
-        $user = (new User())->find($id);
+        try {
+            $id = (int) $args['id'];
+            $user = (new User())->find($id);
+
+            if ($user === null) {
+                return $response->withJson([
+                    'ret' => 0,
+                    'msg' => '用户不存在',
+                ]);
+            }
 
         if ($request->getParam('pass') !== '' && $request->getParam('pass') !== null) {
             $user->pass = Hash::passwordHash($request->getParam('pass'));
@@ -195,26 +203,105 @@ final class UserController extends BaseController
             $user->money = $money;
         }
 
-        $user->email = $request->getParam('email');
-        $user->user_name = $request->getParam('user_name');
-        $user->ref_by = $request->getParam('ref_by');
-        $user->port = $request->getParam('port');
-        $user->method = $request->getParam('method');
-        $user->transfer_enable = Tools::autoBytesR($request->getParam('transfer_enable'));
-        $user->node_group = $request->getParam('node_group');
-        $user->class = $request->getParam('class');
-        $user->class_expire = $request->getParam('class_expire');
-        $user->auto_reset_day = $request->getParam('auto_reset_day');
-        $user->auto_reset_bandwidth = $request->getParam('auto_reset_bandwidth');
-        $user->node_speedlimit = $request->getParam('node_speedlimit');
-        $user->node_iplimit = $request->getParam('node_iplimit');
-        $user->locale = $request->getParam('locale');
-        $user->is_admin = $request->getParam('is_admin') === 'true' ? 1 : 0;
-        $user->ga_enable = $request->getParam('ga_enable') === 'true' ? 1 : 0;
-        $user->is_shadow_banned = $request->getParam('is_shadow_banned') === 'true' ? 1 : 0;
-        $user->is_banned = $request->getParam('is_banned') === 'true' ? 1 : 0;
-        $user->banned_reason = $request->getParam('banned_reason');
-        $user->remark = $request->getParam('remark');
+        // Handle email - only update if not empty
+        $email = $request->getParam('email');
+        if ($email !== null && $email !== '') {
+            $user->email = $email;
+        }
+        
+        // Handle user_name - only update if not empty
+        $userName = $request->getParam('user_name');
+        if ($userName !== null && $userName !== '') {
+            $user->user_name = $userName;
+        }
+        
+        // Handle ref_by - integer field
+        $refBy = $request->getParam('ref_by');
+        if ($refBy !== null && $refBy !== '') {
+            $user->ref_by = (int) $refBy;
+        }
+        
+        // Handle port - integer field
+        $port = $request->getParam('port');
+        if ($port !== null && $port !== '') {
+            $user->port = (int) $port;
+        }
+        
+        // Handle method - always save even if empty
+        $method = $request->getParam('method');
+        if ($method !== null) {
+            $user->method = $method;
+        }
+        
+        // Handle transfer_enable with validation
+        $transferEnableStr = $request->getParam('transfer_enable');
+        if ($transferEnableStr !== null && $transferEnableStr !== '') {
+            $transferEnable = Tools::autoBytesR($transferEnableStr);
+            if ($transferEnable !== -1) {
+                $user->transfer_enable = $transferEnable;
+            }
+        }
+        
+        // Handle node_group - integer field
+        $nodeGroup = $request->getParam('node_group');
+        if ($nodeGroup !== null && $nodeGroup !== '') {
+            $user->node_group = (int) $nodeGroup;
+        }
+        
+        // Handle class - integer field
+        $class = $request->getParam('class');
+        if ($class !== null && $class !== '') {
+            $user->class = (int) $class;
+        }
+        
+        // Handle class_expire - always save even if empty
+        $classExpire = $request->getParam('class_expire');
+        if ($classExpire !== null) {
+            $user->class_expire = $classExpire;
+        }
+        
+        // Handle auto_reset_day - integer field
+        $autoResetDay = $request->getParam('auto_reset_day');
+        if ($autoResetDay !== null && $autoResetDay !== '') {
+            $user->auto_reset_day = (int) $autoResetDay;
+        }
+        
+        // Handle auto_reset_bandwidth - float field
+        $autoResetBandwidth = $request->getParam('auto_reset_bandwidth');
+        if ($autoResetBandwidth !== null && $autoResetBandwidth !== '') {
+            $user->auto_reset_bandwidth = (float) $autoResetBandwidth;
+        }
+        
+        // Handle node_speedlimit - integer field
+        $nodeSpeedlimit = $request->getParam('node_speedlimit');
+        if ($nodeSpeedlimit !== null && $nodeSpeedlimit !== '') {
+            $user->node_speedlimit = (int) $nodeSpeedlimit;
+        }
+        
+        // Handle node_iplimit - integer field
+        $nodeIplimit = $request->getParam('node_iplimit');
+        if ($nodeIplimit !== null && $nodeIplimit !== '') {
+            $user->node_iplimit = (int) $nodeIplimit;
+        }
+        
+        // Handle locale - only update if not empty
+        $locale = $request->getParam('locale');
+        if ($locale !== null && $locale !== '') {
+            $user->locale = $locale;
+        }
+        
+        // Handle boolean fields
+        $user->is_admin = $request->getParam('is_admin') === '1' || $request->getParam('is_admin') === true ? 1 : 0;
+        $user->is_shadow_banned = $request->getParam('is_shadow_banned') === '1' || $request->getParam('is_shadow_banned') === true ? 1 : 0;
+        $user->is_banned = $request->getParam('is_banned') === '1' || $request->getParam('is_banned') === true ? 1 : 0;
+        
+        // Handle banned_reason - always save even if empty
+        $bannedReason = $request->getParam('banned_reason');
+        $user->banned_reason = $bannedReason !== null ? $bannedReason : '';
+        
+        // Handle remark - always save even if empty
+        $remark = $request->getParam('remark');
+        $user->remark = $remark !== null ? $remark : '';
 
         if (! $user->save()) {
             return $response->withJson([
@@ -227,6 +314,25 @@ final class UserController extends BaseController
             'ret' => 1,
             'msg' => '修改成功',
         ]);
+        } catch (Exception $e) {
+            // Log the error for debugging
+            error_log('User update error: ' . $e->getMessage());
+            error_log('Trace: ' . $e->getTraceAsString());
+            
+            // Return detailed error in debug mode
+            if ($_ENV['debug']) {
+                return $response->withJson([
+                    'ret' => 0,
+                    'msg' => '修改失败: ' . $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+            }
+            
+            return $response->withJson([
+                'ret' => 0,
+                'msg' => '修改失败',
+            ]);
+        }
     }
 
     public function delete(ServerRequest $request, Response $response, array $args): ResponseInterface

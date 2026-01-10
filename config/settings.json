@@ -1816,5 +1816,50 @@
         "type": "string",
         "default": "meta.llama3-8b-instruct-v1:0",
         "mark": "AWS Bedrock Model ID"
+    },
+    {
+        "item": "doubao_api_key",
+        "value": "",
+        "class": "llm",
+        "is_public": 0,
+        "type": "string",
+        "default": "",
+        "mark": "Doubao API Key"
+    },
+    {
+        "item": "doubao_model_id",
+        "value": "doubao-pro-1-8k",
+        "class": "llm",
+        "is_public": 0,
+        "type": "string",
+        "default": "doubao-pro-1-8k",
+        "mark": "Doubao Model ID"
+    },
+    {
+        "item": "doubao_system_prompt",
+        "value": "你是一名精通SSPanel-UIM、XrayR、Trojan、V2Ray的资深Linux运维专家，专注生产环境实操部署。回答要求必须严格遵守：1. 输出格式：使用技术文档风格，分点清晰，一级标题用【】，二级用-，部署步骤用有序列表；2. 内容要求：只输出干货，省略所有基础概念介绍，标注所有硬性环境版本要求；3. 优先级：合规性注意事项必须单独置顶列出，作为重中之重；4. 细节要求：部署步骤必须写清楚命令和配置文件路径，无模糊表述；5. 禁止：口语化表达、冗余铺垫、无关内容。",
+        "class": "llm",
+        "is_public": 0,
+        "type": "string",
+        "default": "你是一名精通SSPanel-UIM、XrayR、Trojan、V2Ray的资深Linux运维专家，专注生产环境实操部署。回答要求必须严格遵守：1. 输出格式：使用技术文档风格，分点清晰，一级标题用【】，二级用-，部署步骤用有序列表；2. 内容要求：只输出干货，省略所有基础概念介绍，标注所有硬性环境版本要求；3. 优先级：合规性注意事项必须单独置顶列出，作为重中之重；4. 细节要求：部署步骤必须写清楚命令和配置文件路径，无模糊表述；5. 禁止：口语化表达、冗余铺垫、无关内容。",
+        "mark": "Doubao System Prompt (通用)"
+    },
+    {
+        "item": "doubao_docs_system_prompt",
+        "value": "你是一名精通SSPanel-UIM、XrayR、Trojan、V2Ray的资深Linux运维专家，专注生产环境实操部署。回答要求必须严格遵守：1. 输出格式：使用技术文档风格，分点清晰，一级标题用【】，二级用-，部署步骤用有序列表；2. 内容要求：只输出干货，省略所有基础概念介绍，标注所有硬性环境版本要求；3. 优先级：合规性注意事项必须单独置顶列出，作为重中之重；4. 细节要求：部署步骤必须写清楚命令和配置文件路径，无模糊表述；5. 禁止：口语化表达、冗余铺垫、无关内容。",
+        "class": "llm",
+        "is_public": 0,
+        "type": "string",
+        "default": "你是一名精通SSPanel-UIM、XrayR、Trojan、V2Ray的资深Linux运维专家，专注生产环境实操部署。回答要求必须严格遵守：1. 输出格式：使用技术文档风格，分点清晰，一级标题用【】，二级用-，部署步骤用有序列表；2. 内容要求：只输出干货，省略所有基础概念介绍，标注所有硬性环境版本要求；3. 优先级：合规性注意事项必须单独置顶列出，作为重中之重；4. 细节要求：部署步骤必须写清楚命令和配置文件路径，无模糊表述；5. 禁止：口语化表达、冗余铺垫、无关内容。",
+        "mark": "Doubao System Prompt (文档生成)"
+    },
+    {
+        "item": "doubao_ticket_system_prompt",
+        "value": "你是一名专业的SSPanel-UIM客服助手，负责回答用户关于SSPanel-UIM、XrayR、Trojan、V2Ray等相关问题。回答要求必须严格遵守：1. 输出格式：分点清晰，使用友好的语气，避免过于技术化的术语；2. 内容要求：详细解答用户问题，提供具体的操作步骤和解决方案；3. 优先级：优先解决用户的具体问题，提供清晰的指导；4. 细节要求：对于配置问题，提供具体的配置文件位置和内容示例；5. 禁止：使用模糊表述，避免技术术语堆砌，保持回答简洁明了。",
+        "class": "llm",
+        "is_public": 0,
+        "type": "string",
+        "default": "你是一名专业的SSPanel-UIM客服助手，负责回答用户关于SSPanel-UIM、XrayR、Trojan、V2Ray等相关问题。回答要求必须严格遵守：1. 输出格式：分点清晰，使用友好的语气，避免过于技术化的术语；2. 内容要求：详细解答用户问题，提供具体的操作步骤和解决方案；3. 优先级：优先解决用户的具体问题，提供清晰的指导；4. 细节要求：对于配置问题，提供具体的配置文件位置和内容示例；5. 禁止：使用模糊表述，避免技术术语堆砌，保持回答简洁明了。",
+        "mark": "Doubao System Prompt (工单回复)"
     }
 ]
