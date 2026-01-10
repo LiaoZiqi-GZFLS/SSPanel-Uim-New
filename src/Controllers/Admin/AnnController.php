@@ -9,6 +9,7 @@ use App\Models\Ann;
 use App\Models\Config;
 use App\Models\EmailQueue;
 use App\Models\User;
+use App\Services\LLM;
 use App\Services\Notification;
 use App\Utils\Tools;
 use Exception;
@@ -210,6 +211,27 @@ final class AnnController extends BaseController
         return $response->withJson([
             'ret' => 1,
             'msg' => '公告更新成功',
+        ]);
+    }
+
+    /**
+     * 使用LLM生成公告
+     *
+     * @param ServerRequest $request
+     * @param Response $response
+     * @param array $args
+     *
+     * @return ResponseInterface
+     */
+    public function generate(ServerRequest $request, Response $response, array $args): ResponseInterface
+    {
+        $systemPrompt = Config::obtain('doubao_ann_system_prompt');
+        $content = LLM::genTextResponse($request->getParam('question'), $systemPrompt);
+
+        return $response->withJson([
+            'ret' => 1,
+            'msg' => '公告生成成功',
+            'content' => $content,
         ]);
     }
 

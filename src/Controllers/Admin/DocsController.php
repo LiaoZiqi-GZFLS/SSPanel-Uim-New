@@ -111,24 +111,14 @@ final class DocsController extends BaseController
      */
     public function generate(ServerRequest $request, Response $response, array $args): ResponseInterface
     {
-        try {
-            $systemPrompt = Config::obtain('doubao_docs_system_prompt');
-            $content = LLM::genTextResponse($request->getParam('question'), $systemPrompt);
+        $systemPrompt = Config::obtain('doubao_docs_system_prompt');
+        $content = LLM::genTextResponse($request->getParam('question'), $systemPrompt);
 
-            return $response->withJson([
-                'ret' => 1,
-                'msg' => '文档生成成功',
-                'content' => $content,
-            ]);
-        } catch (Exception $e) {
-            // 记录详细的错误信息
-            error_log('Docs LLM Generate Error: ' . $e->getMessage());
-            error_log('Docs LLM Generate Error Stack: ' . $e->getTraceAsString());
-            return $response->withJson([
-                'ret' => 0,
-                'msg' => '文档生成失败: ' . $e->getMessage(),
-            ]);
-        }
+        return $response->withJson([
+            'ret' => 1,
+            'msg' => '文档生成成功',
+            'content' => $content,
+        ]);
     }
 
     /**

@@ -176,6 +176,7 @@ return static function (Slim\App $app): void {
         $group->put('/announcement/{id:[0-9]+}', App\Controllers\Admin\AnnController::class . ':update');
         $group->delete('/announcement/{id:[0-9]+}', App\Controllers\Admin\AnnController::class . ':delete');
         $group->post('/announcement/ajax', App\Controllers\Admin\AnnController::class . ':ajax');
+        $group->post('/announcement/generate', App\Controllers\Admin\AnnController::class . ':generate');
         // Docs
         $group->get('/docs', App\Controllers\Admin\DocsController::class . ':index');
         $group->get('/docs/create', App\Controllers\Admin\DocsController::class . ':create');

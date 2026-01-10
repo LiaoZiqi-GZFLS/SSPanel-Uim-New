@@ -14,6 +14,10 @@
                 </div>
                 <div class="col-auto ms-auto d-print-none">
                     <div class="btn-list">
+                        <button href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generate-ann">
+                            <i class="icon ti ti-robot-face"></i>
+                            LLM 公告生成
+                        </button>
                         <button id="create" href="#" class="btn btn-primary">
                             <i class="icon ti ti-device-floppy"></i>
                             保存
@@ -81,11 +85,73 @@
             </div>
         </div>
     </div>
+    <div class="modal modal-blur fade" id="generate-ann" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">使用 LLM 自动生成公告</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="ann-llm-loading" class="d-flex align-items-center d-none mb-3">
+                        <div class="spinner-border text-primary me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span>正在生成公告...</span>
+                    </div>
+                    <div class="mb-3">
+                        <input id="question" class="form-control" rows="12" placeholder="请输入公告生成提示">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn me-auto" data-bs-dismiss="modal">取消</button>
+                    <button id="generate" type="button" class="btn btn-primary">生成</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 {include file='tinymce.tpl'}
 
 <script>
+    // LLM 生成公告功能
+    $("#generate").click(function () {
+        // 显示加载指示器
+        $('#ann-llm-loading').removeClass('d-none');
+        // 禁用生成按钮
+        $(this).prop('disabled', true);
+        
+        $.ajax({
+            url: "/admin/announcement/generate",
+            type: 'POST',
+            dataType: "json",
+            data: {
+                question: $("#question").val(),
+            },
+            success: function (data) {
+                if (data.ret === 1) {
+                    $('#success-message').text(data.msg);
+                    $('#success-dialog').modal('show');
+                    tinyMCE.activeEditor.setContent(data.content);
+                } else {
+                    $('#fail-message').text(data.msg);
+                    $('#fail-dialog').modal('show');
+                }
+            },
+            error: function () {
+                $('#fail-message').text('生成公告失败，请重试');
+                $('#fail-dialog').modal('show');
+            },
+            complete: function () {
+                // 隐藏加载指示器
+                $('#ann-llm-loading').addClass('d-none');
+                // 启用生成按钮
+                $('#generate').prop('disabled', false);
+            }
+        })
+    });
+
     $("#create").click(function () {
         $.ajax({
             url: '/admin/announcement',
