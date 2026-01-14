@@ -303,7 +303,8 @@
                                     <div class="progress-bar bg-success" role="progressbar" style="width: 1%"></div>
                                     {else}
                                     <div class="progress-bar bg-success" role="progressbar"
-                                         style="width: {$user->TodayusedTrafficPercent()}%"></div>
+                                         style="width: {$user->TodayusedTrafficPercent()}%">
+                                    </div>
                                     {/if}
                                 </div>
                                 <div class="row">
@@ -341,6 +342,8 @@
                         {/if}
                     </div>
                 </div>
+                
+
                 {if $public_setting['enable_checkin']}
                 <div class="col-lg-6 col-sm-12">
                     <div class="card">
