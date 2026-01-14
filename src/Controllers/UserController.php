@@ -73,6 +73,7 @@ final class UserController extends BaseController
                 ->assign('user_money', $this->user->money)
                 ->assign('ip_limit', $this->user->node_iplimit)
                 ->assign('speed_limit', $this->user->node_speedlimit)
+                ->assign('proxy_provider', $this->user->proxy_provider)
                 ->fetch('user/index.tpl')
         );
     }
