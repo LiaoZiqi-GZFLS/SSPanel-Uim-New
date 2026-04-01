@@ -23,7 +23,7 @@ return static function (Slim\App $app): void {
     $app->post('/oauth/{type}', App\Controllers\OAuthController::class . ':index');
     $app->get('/oauth/{type}', App\Controllers\OAuthController::class . ':index');
     // 通用订阅
-    $app->get('/sub/{token}/{subtype}', App\Controllers\SubController::class . ':index');
+    $app->get('/sub/{token}[/{subtype}]', App\Controllers\SubController::class . ':index');
     // User
     $app->group('/user', static function (RouteCollectorProxy $group): void {
         $group->get('', App\Controllers\UserController::class . ':index');
@@ -95,11 +95,6 @@ return static function (Slim\App $app): void {
         $group->post('/order/create', App\Controllers\User\OrderController::class . ':process');
         $group->get('/order/{id:[0-9]+}/view', App\Controllers\User\OrderController::class . ':detail');
         $group->post('/order/ajax', App\Controllers\User\OrderController::class . ':ajax');
-        // 账单页面
-        $group->get('/invoice', App\Controllers\User\InvoiceController::class . ':index');
-        $group->get('/invoice/{id:[0-9]+}/view', App\Controllers\User\InvoiceController::class . ':detail');
-        $group->post('/invoice/pay_balance', App\Controllers\User\InvoiceController::class . ':payBalance');
-        $group->post('/invoice/ajax', App\Controllers\User\InvoiceController::class . ':ajax');
         // 新优惠码系统
         $group->post('/coupon', App\Controllers\User\CouponController::class . ':check');
         // 支付
@@ -147,6 +142,8 @@ return static function (Slim\App $app): void {
         $group->get('/node/create', App\Controllers\Admin\NodeController::class . ':create');
         $group->post('/node', App\Controllers\Admin\NodeController::class . ':add');
         $group->get('/node/{id:[0-9]+}/edit', App\Controllers\Admin\NodeController::class . ':edit');
+        $group->get('/node/{id:[0-9]+}/status', App\Controllers\Admin\NodeController::class . ':status');
+        $group->get('/node/{id:[0-9]+}/status/api', App\Controllers\Admin\NodeController::class . ':getStatusApi');
         $group->post(
             '/node/{id:[0-9]+}/reset_password',
             App\Controllers\Admin\NodeController::class . ':resetPassword'
