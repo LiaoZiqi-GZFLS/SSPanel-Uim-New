@@ -29,12 +29,11 @@ final class SubController extends BaseController
     public function index($request, $response, $args): ResponseInterface
     {
         $err_msg = '订阅链接无效';
-        $subtype = $args['subtype'];
+        $subtype = $args['subtype'] ?? 'clash';
         $subtype_list = ['json', 'clash', 'sip008', 'singbox', 'v2rayjson', 'sip002', 'ss', 'v2ray', 'trojan'];
 
         if (! $_ENV['Subscribe'] ||
-            ! in_array($subtype, $subtype_list) ||
-            'https://' . $request->getHeaderLine('Host') !== $_ENV['subUrl']
+            ! in_array($subtype, $subtype_list)
         ) {
             return ResponseHelper::error($response, $err_msg);
         }

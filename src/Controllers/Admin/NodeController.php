@@ -333,6 +333,136 @@ final class NodeController extends BaseController
     }
 
     /**
+     * 查看节点状态信息
+     *
+     * @throws SmartyException
+     */
+    public function status(ServerRequest $request, Response $response, array $args): ResponseInterface
+    {
+        $node = (new Node())->find($args['id']);
+
+        $node->node_bandwidth = round(Tools::bToGB($node->node_bandwidth), 2);
+        $node->node_bandwidth_limit = Tools::bToGB($node->node_bandwidth_limit);
+        // Calculate time difference
+        if ($node->node_heartbeat > 0) {
+            $now = time();
+            $diff = $now - $node->node_heartbeat;
+            if ($diff < 60) {
+                $node->heartbeat_diff = $diff . '秒前';
+            } elseif ($diff < 3600) {
+                $node->heartbeat_diff = floor($diff / 60) . '分钟前';
+            } elseif ($diff < 86400) {
+                $node->heartbeat_diff = floor($diff / 3600) . '小时前';
+            } else {
+                $node->heartbeat_diff = floor($diff / 86400) . '天前';
+            }
+        } else {
+            $node->heartbeat_diff = '从未';
+        }
+
+        // Test node latency
+        $node->latency = $this->testNodeLatency($node->server);
+
+        return $response->write(
+            $this->view()
+                ->assign('node', $node)
+                ->fetch('admin/node/status.tpl')
+        );
+    }
+
+    /**
+     * Test node latency by pinging the server
+     *
+     * @param string $server
+     * @return string
+     */
+    private function testNodeLatency(string $server): string
+    {
+        // Check if server is an IP address
+        if (filter_var($server, FILTER_VALIDATE_IP)) {
+            $ip = $server;
+        } else {
+            // Try to resolve domain to IP
+            $ip = gethostbyname($server);
+            if ($ip === $server) {
+                return '无法解析域名';
+            }
+        }
+
+        // Execute ping command
+        $output = [];
+        $return_var = 0;
+        // Use ping with 3 packets and 2 second timeout
+        exec('ping -c 3 -W 2 ' . escapeshellarg($ip), $output, $return_var);
+
+        if ($return_var !== 0) {
+            return '无法连通';
+        }
+
+        // Parse ping output
+        $latency = 'N/A';
+        foreach ($output as $line) {
+            if (preg_match('/rtt min\/avg\/max\/mdev = (\d+\.\d+)\/(\d+\.\d+)\/(\d+\.\d+)\/(\d+\.\d+)/', $line, $matches)) {
+                $latency = $matches[2] . ' ms';
+                break;
+            }
+        }
+
+        return $latency;
+    }
+
+    /**
+     * API endpoint to get node status info
+     *
+     * @param ServerRequest $request
+     * @param Response $response
+     * @param array $args
+     * @return ResponseInterface
+     */
+    public function getStatusApi(ServerRequest $request, Response $response, array $args): ResponseInterface
+    {
+        $node_id = $args['id'];
+        $node = (new Node())->find($node_id);
+
+        if ($node === null) {
+            return $response->withJson([
+                'ret' => 0,
+                'msg' => '节点不存在',
+            ]);
+        }
+
+        // Calculate time difference
+        $heartbeat_diff = '从未';
+        if ($node->node_heartbeat > 0) {
+            $now = time();
+            $diff = $now - $node->node_heartbeat;
+            if ($diff < 60) {
+                $heartbeat_diff = $diff . '秒前';
+            } elseif ($diff < 3600) {
+                $heartbeat_diff = floor($diff / 60) . '分钟前';
+            } elseif ($diff < 86400) {
+                $heartbeat_diff = floor($diff / 3600) . '小时前';
+            } else {
+                $heartbeat_diff = floor($diff / 86400) . '天前';
+            }
+        }
+
+        // Test latency
+        $latency = $this->testNodeLatency($node->server);
+
+        return $response->withJson([
+            'ret' => 1,
+            'msg' => '获取成功',
+            'data' => [
+                'heartbeat_diff' => $heartbeat_diff,
+                'latency' => $latency,
+                'online_status' => $node->getNodeOnlineStatus() === 1 ? '在线' : ($node->getNodeOnlineStatus() === 0 ? '新节点' : '离线'),
+                'online_user' => $node->online_user,
+            ],
+        ]);
+    }
+
+    /**
      * 后台节点页面 AJAX
      */
     public function ajax(ServerRequest $request, Response $response, array $args): ResponseInterface
@@ -344,7 +474,9 @@ final class NodeController extends BaseController
             onclick="deleteNode(' . $node->id . ')">删除</button>
             <button class="btn btn-orange" id="copy-node-' . $node->id . '" 
             onclick="copyNode(' . $node->id . ')">复制</button>
-            <a class="btn btn-primary" href="/admin/node/' . $node->id . '/edit">编辑</a>';
+            <a class="btn btn-primary" href="/admin/node/' . $node->id . '/edit">编辑</a>
+            <a class="btn btn-info" href="/admin/node/' . $node->id . '/status">状态</a>';
+
             $node->type = $node->type();
             $node->sort = $node->sort();
             $node->is_dynamic_rate = $node->isDynamicRate();

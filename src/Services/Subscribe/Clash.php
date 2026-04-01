@@ -93,8 +93,8 @@ final class Clash extends Base
 
                     break;
                 case 11:
-                    $v2_port = $node_custom_config['offset_port_user'] ??
-                        ($node_custom_config['offset_port_node'] ?? 443);
+                    $v2_port = $node_custom_config['offset_port_node'] ??
+                        ($node_custom_config['offset_port_user'] ?? 443);
                     $security = $node_custom_config['security'] ?? 'none';
                     $encryption = $node_custom_config['encryption'] ?? 'auto';
                     $network = $node_custom_config['network'] ?? '';
@@ -134,8 +134,8 @@ final class Clash extends Base
 
                     break;
                 case 14:
-                    $trojan_port = $node_custom_config['offset_port_user'] ??
-                        ($node_custom_config['offset_port_node'] ?? 443);
+                    $trojan_port = $node_custom_config['offset_port_node'] ??
+                        ($node_custom_config['offset_port_user'] ?? 443);
                     $network = $node_custom_config['header']['type'] ?? $node_custom_config['network'] ?? 'tcp';
                     $host = $node_custom_config['host'] ?? '';
                     $allow_insecure = $node_custom_config['allow_insecure'] ?? false;
@@ -156,6 +156,7 @@ final class Clash extends Base
                         'port' => (int) $trojan_port,
                         'password' => $user->uuid,
                         'network' => $network,
+                        'tls' => true,
                         'udp' => (bool) $udp,
                         'skip-cert-verify' => (bool) $allow_insecure,
                         'ws-opts' => $ws_opts,
