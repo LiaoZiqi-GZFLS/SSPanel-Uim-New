@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ssh:*)",
+      "Bash(git remote:*)",
+      "Bash(git push:*)",
+      "Bash(git lfs:*)",
+      "Bash(sudo apt:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}

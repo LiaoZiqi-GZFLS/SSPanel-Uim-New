@@ -1,53 +1,38 @@
-*~
-.idea
-.htaccess
-*/.DS_Store
-.DS_Store
-.env
+# PHP/Composer
+vendor/
+composer.lock
 
-vendor
-
-.vs/
-.vscode
-.editorconfig
-
-.stylelintrc.json
-.stylelintignore
-
-php_errors.log
-composer.phar
-
-404.html
-index.html
-
+# Config (contains credentials)
 config/.config.php
-config/.config.php.bak
-config/appprofile.php
 
-public/clients/*.*
-!public/clients/.gitkeep
+# Logs
+storage/*.log
+*.log
 
-storage/framework/smarty/cache/*
+# Uploads
+public/uploads/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Environment
+.env
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
 storage/framework/smarty/compile/*
-storage/framework/twig/cache/*
-!storage/framework/smarty/cache/.gitkeep
-!storage/framework/smarty/compile/.gitkeep
-!storage/framework/twig/cache/.gitkeep
+storage/framework/smarty/cache/*
 
-.user.ini
-public/.user.ini
-
-.envrc.local
-.envrc
-flake.lock
-flake.nix
-.direnv/
-
-node_modules
-package.json
-package-lock.json
-
-*.cache
-
-storage/LocalClientVersion.json
-storage/.install_lock
+# Sensitive
+ADMIN_PASSWORDS.md
+config/appprofile.php
+*.sqlite
